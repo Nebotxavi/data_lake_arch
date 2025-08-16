@@ -1,0 +1,13 @@
+flowchart LR
+    U[User uploads CSV] -->|raw/*.csv| S3[(S3 Bucket)]
+    S3 -- S3:ObjectCreated --> L1[Lambda ETL (Pandas)]
+    L1 -->|curated/*.csv| S3
+    L1 -->|GetSecretValue| SM[Secrets Manager]
+    L1 -->|INSERT rows| RDS[(RDS PostgreSQL)]
+    L2[Lambda RDS Utility] -->|GetSecretValue| SM
+    L2 -->|SELECT/DDL| RDS
+    subgraph Observability
+      CW[CloudWatch Logs & Metrics]
+    end
+    L1 --> CW
+    L2 --> CW
